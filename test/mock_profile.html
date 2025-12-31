@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Mock LinkedIn Profile</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .pv-top-card {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .text-heading-xlarge {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .text-body-medium {
+            color: #666;
+        }
+
+        .artdeco-button--primary {
+            background: blue;
+            color: white;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .artdeco-button--secondary {
+            background: white;
+            border: 1px solid blue;
+            color: blue;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .artdeco-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid #000;
+            background: white;
+            padding: 20px;
+            display: none;
+        }
+
+        .artdeco-modal.open {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Mock Profile Card -->
+    <div class="pv-top-card">
+        <h1 class="text-heading-xlarge">John Doe</h1>
+        <div class="text-body-medium">Software Engineer at Dial Crypto</div>
+
+        <div class="pv-top-card-v2-ctas">
+            <!-- Connect Button -->
+            <button aria-label="Connect with John Doe" class="artdeco-button--secondary">
+                Connect
+            </button>
+            <button aria-label="Message John Doe" class="artdeco-button--primary">
+                Message
+            </button>
+        </div>
+    </div>
+
+    <!-- Mock Connection Modal (Hidden by default) -->
+    <div class="artdeco-modal" role="dialog" aria-modal="true">
+        <h2>Connect with John Doe</h2>
+        <button aria-label="Add a note" class="artdeco-button--secondary">Add a note</button>
+        <textarea name="message" style="display:none;" placeholder="Ex: Hi John..."></textarea>
+        <button aria-label="Send now" class="artdeco-button--primary">Send</button>
+        <button aria-label="Dismiss" class="artdeco-modal__dismiss">X</button>
+    </div>
+
+    <!-- Logger Output -->
+    <div id="test-logs" style="margin-top: 20px; border-top: 1px solid #ccc; padding-top: 10px;">
+        <h3>Test Logs</h3>
+        <pre id="log-output"></pre>
+    </div>
+
+    <script>
+        // Mock Chrome API
+        window.chrome = {
+            runtime: {
+                sendMessage: (msg) => {
+                    console.log('chrome.runtime.sendMessage:', msg);
+                    const log = document.getElementById('log-output');
+                    log.textContent += JSON.stringify(msg, null, 2) + '\n';
+                    return Promise.resolve({ success: true });
+                },
+                onMessage: {
+                    addListener: (callback) => {
+                        window.messageListener = callback;
+                    }
+                }
+            },
+            storage: {
+                local: {
+                    get: () => Promise.resolve({}),
+                    set: () => Promise.resolve()
+                }
+            }
+        };
+
+        // Mock Modal Behavior
+        document.querySelector('button[aria-label="Connect with John Doe"]').addEventListener('click', () => {
+            console.log('Connect clicked');
+            setTimeout(() => {
+                document.querySelector('.artdeco-modal').classList.add('open');
+            }, 500);
+        });
+
+        document.querySelector('button[aria-label="Add a note"]').addEventListener('click', () => {
+            console.log('Add note clicked');
+            document.querySelector('textarea').style.display = 'block';
+        });
+
+        document.querySelector('button[aria-label="Send now"]').addEventListener('click', () => {
+            console.log('Send clicked');
+            document.querySelector('.artdeco-modal').classList.remove('open');
+            alert('Request Sent Test Complete!');
+        });
+
+    </script>
+</body>
+
+</html>
